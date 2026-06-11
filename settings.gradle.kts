@@ -6,12 +6,8 @@ pluginManagement {
     }
 
     repositories {
-        maven {
-            url = uri("https://repo.devops.projectronin.io/repository/maven-public/")
-            mavenContent {
-                releasesOnly()
-            }
-        }
+        mavenLocal()
         gradlePluginPortal()
+        mavenCentral()
     }
 }

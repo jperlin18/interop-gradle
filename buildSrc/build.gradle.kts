@@ -4,13 +4,9 @@ plugins {
 }
 
 repositories {
-    maven {
-        url = uri("https://repo.devops.projectronin.io/repository/maven-public/")
-        mavenContent {
-            releasesOnly()
-        }
-    }
-    maven(url = "https://plugins.gradle.org/m2/")
+    mavenLocal()
+    mavenCentral()
+    gradlePluginPortal()
 }
 
 dependencies {
