@@ -3,7 +3,6 @@ package com.projectronin.interop.gradle
 import org.gradle.api.JavaVersion
 import org.gradle.api.Project
 import org.gradle.api.Task
-import org.gradle.api.artifacts.repositories.MavenArtifactRepository
 import org.gradle.api.internal.artifacts.ivyservice.resolutionstrategy.DefaultCachePolicy
 import org.gradle.api.internal.artifacts.ivyservice.resolutionstrategy.DefaultResolutionStrategy
 import org.gradle.api.plugins.JavaPluginExtension
@@ -13,11 +12,9 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
-import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import java.net.URI
 
 class BasePluginTest {
     private lateinit var project: Project
@@ -43,73 +40,19 @@ class BasePluginTest {
         assertEquals(JavaVersion.VERSION_17, project.getExtension<JavaPluginExtension>("java").sourceCompatibility)
     }
 
-    private fun getMavenRepository(
-        project: Project,
-        url: String,
-    ): MavenArtifactRepository? =
-        project.repositories.find { it is MavenArtifactRepository && it.url == URI.create(url) } as? MavenArtifactRepository
-
-    @Test
-    fun `adds maven central mirror repository`() {
-        val maven = getMavenRepository(project, "https://repo.devops.projectronin.io/repository/maven-public/")
-
-        val credentials = maven!!.credentials
-        assertNull(credentials.username)
-        assertNull(credentials.password)
-    }
-
-    @Test
-    fun `adds Ronin release repository`() {
-        val maven = getMavenRepository(project, "https://repo.devops.projectronin.io/repository/maven-releases/")
-
-        val credentials = maven!!.credentials
-        assertNull(credentials.username)
-        assertNull(credentials.password)
-    }
-
-    @Test
-    fun `adds Ronin snapshot repository when no release is set`() {
-        System.getProperties().remove("ronin.release")
-        val noReleaseProject = getProject()
-        noReleaseProject.pluginManager.apply("com.projectronin.interop.gradle.base")
-
-        val maven =
-            getMavenRepository(noReleaseProject, "https://repo.devops.projectronin.io/repository/maven-snapshots/")
-
-        val credentials = maven!!.credentials
-        assertNull(credentials.username)
-        assertNull(credentials.password)
-    }
-
-    @Test
-    fun `adds Ronin snapshot repository when release is set to false`() {
-        System.setProperty("ronin.release", "false")
-        val falseReleaseProject = getProject()
-        falseReleaseProject.pluginManager.apply("com.projectronin.interop.gradle.base")
-
-        val maven =
-            getMavenRepository(falseReleaseProject, "https://repo.devops.projectronin.io/repository/maven-snapshots/")
-
-        val credentials = maven!!.credentials
-        assertNull(credentials.username)
-        assertNull(credentials.password)
-    }
-
-    @Test
-    fun `does not add Ronin snapshot repository when release is set to true`() {
-        System.setProperty("ronin.release", "true")
-        val trueReleaseProject = getProject()
-        trueReleaseProject.pluginManager.apply("com.projectronin.interop.gradle.base")
-
-        val maven =
-            getMavenRepository(trueReleaseProject, "https://repo.devops.projectronin.io/repository/maven-snapshots/")
-
-        assertNull(maven)
-    }
-
     @Test
     fun `adds maven local repository`() {
         assertTrue(project.repositories.contains(project.repositories.mavenLocal()))
+    }
+
+    @Test
+    fun `adds maven central repository`() {
+        assertTrue(project.repositories.contains(project.repositories.mavenCentral()))
+    }
+
+    @Test
+    fun `adds gradle plugin portal repository`() {
+        assertTrue(project.repositories.contains(project.repositories.gradlePluginPortal()))
     }
 
     @Test

@@ -17,30 +17,9 @@ configure<JavaPluginExtension> {
 }
 
 repositories {
-    maven {
-        url = uri("https://repo.devops.projectronin.io/repository/maven-releases/")
-        mavenContent {
-            releasesOnly()
-        }
-    }
-
-    // Only include the snapshot repo if this is not a release task
-    if (System.getProperty("ronin.release", "false") == "false") {
-        maven {
-            url = uri("https://repo.devops.projectronin.io/repository/maven-snapshots/")
-            mavenContent {
-                snapshotsOnly()
-            }
-        }
-    }
-
-    maven {
-        url = uri("https://repo.devops.projectronin.io/repository/maven-public/")
-        mavenContent {
-            releasesOnly()
-        }
-    }
     mavenLocal()
+    mavenCentral()
+    gradlePluginPortal()
 }
 
 tasks.loadKtlintReporters.get().dependsOn(tasks.named("cleanLoadKtlintReporters"))
